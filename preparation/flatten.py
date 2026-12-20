@@ -1,4 +1,4 @@
-import csv, gzip, json, math, re, sys, time
+import csv, gzip, json, math, re, time
 from statistics import median
 
 ORIGINAL_DATASET = "data/pact25/looperset_v3_pact_validation_compact.jsonl.gz"
