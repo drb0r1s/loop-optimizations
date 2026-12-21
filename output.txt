@@ -1,0 +1,317 @@
+[LOOP OPTIMIZATIONS] Boris Marinkovic
+
+[LOOP OPTIMIZATIONS] (1/6) preparation/download.py
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+data/pact25/looperset_v3_pact_validation(…): downloading bytes: █████████████████████████████████████████████████████████████████████████████████|  219MB, 8.49MB/s  
+data/pact25/looperset_v3_pact_validation(…): reconstructing file: 100%|█████████████████████████████████████████████████████████████████|  219MB /  219MB, 15.7MB/s  
+Dataset has been downloaded on the path:  C:\Users\Boris\Desktop\loop-optimizations\data\pact25\looperset_v3_pact_validation_compact.jsonl.gz
+[LOOP OPTIMIZATIONS] preparation/download.py done in 25s
+
+[LOOP OPTIMIZATIONS] (2/6) preparation/flatten.py
+The downloaded dataset has been flattened.
+[PROGRAMS] Read: 8780 | Skipped (erros): 0
+[ROWS] Written: 1097102 | Location: data/looperset_table.csv
+Rows with a label for xeon_e5_2695_v2: 1097102
+Rows with a label for xeon_e5_2680_v4: 1005921
+Rows with labels for both CPUs: 1005921
+Time: 54s
+[LOOP OPTIMIZATIONS] preparation/flatten.py done in 54s
+
+[LOOP OPTIMIZATIONS] (3/6) experiments/1_compare_models.py
+Rows: 334816 | Programs: 3000 | Features: 27 | Folds: 5
+CPU [xeon_e5_2695_v2] (Fold 1 / 5): 0s
+CPU [xeon_e5_2695_v2] (Fold 2 / 5): 23s
+CPU [xeon_e5_2695_v2] (Fold 3 / 5): 44s
+CPU [xeon_e5_2695_v2] (Fold 4 / 5): 66s
+CPU [xeon_e5_2695_v2] (Fold 5 / 5): 88s
+CPU [xeon_e5_2680_v4] (Fold 1 / 5): 110s
+CPU [xeon_e5_2680_v4] (Fold 2 / 5): 132s
+CPU [xeon_e5_2680_v4] (Fold 3 / 5): 154s
+CPU [xeon_e5_2680_v4] (Fold 4 / 5): 175s
+CPU [xeon_e5_2680_v4] (Fold 5 / 5): 204s
+Summary for CPU: xeon_e5_2695_v2:
+                        rmse           mae            r2        spearman_within_program        selected_log_speedups        oracle_log_speedups        average_log_speedups       
+                        mean    std   mean    std   mean    std                    mean    std                  mean    std                mean    std                 mean    std
+model                                                                                                                                                                             
+Baseline (No Speedup)  2.504  0.088  1.584  0.065 -0.008  0.006                     NaN    NaN                -0.191  0.036               1.787  0.039               -0.598  0.044
+Baseline (Mean)        2.498  0.082  1.579  0.061 -0.003  0.004                     NaN    NaN                -0.191  0.036               1.787  0.039               -0.598  0.044
+Ridge (Linear)         2.059  0.028  1.492  0.032  0.317  0.035                   0.297  0.027                 0.080  0.083               1.787  0.039               -0.598  0.044
+Kernel RBF + Ridge     1.512  0.027  1.060  0.010  0.631  0.028                   0.518  0.017                 0.984  0.098               1.787  0.039               -0.598  0.044
+Random Forest          1.469  0.078  1.009  0.052  0.652  0.032                   0.568  0.015                 1.133  0.056               1.787  0.039               -0.598  0.044
+Gradient Boosting      1.454  0.075  1.008  0.042  0.660  0.027                   0.581  0.018                 1.170  0.065               1.787  0.039               -0.598  0.044
+Summary for CPU: xeon_e5_2680_v4:
+                        rmse           mae            r2        spearman_within_program        selected_log_speedups        oracle_log_speedups        average_log_speedups       
+                        mean    std   mean    std   mean    std                    mean    std                  mean    std                mean    std                 mean    std
+model                                                                                                                                                                             
+Baseline (No Speedup)  2.646  0.084  1.681  0.059 -0.004  0.004                     NaN    NaN                -0.222  0.045               1.815  0.071               -0.599  0.053
+Baseline (Mean)        2.643  0.080  1.683  0.058 -0.002  0.002                     NaN    NaN                -0.222  0.045               1.815  0.071               -0.599  0.053
+Ridge (Linear)         2.230  0.028  1.600  0.032  0.286  0.026                   0.238  0.029                -0.072  0.090               1.815  0.071               -0.599  0.053
+Kernel RBF + Ridge     1.671  0.051  1.185  0.030  0.599  0.023                   0.513  0.019                 1.008  0.072               1.815  0.071               -0.599  0.053
+Random Forest          1.683  0.070  1.163  0.040  0.593  0.026                   0.589  0.006                 1.139  0.043               1.815  0.071               -0.599  0.053
+Gradient Boosting      1.683  0.126  1.164  0.056  0.594  0.039                   0.587  0.006                 1.170  0.056               1.815  0.071               -0.599  0.053
+Time: 227s
+[LOOP OPTIMIZATIONS] experiments/1_compare_models.py done in 233s
+
+[LOOP OPTIMIZATIONS] (4/6) experiments/2_independence.py
+Rows: 334816 | Programs: 3000 | Features: 25 | Folds: 5
+Share of schedules containing each loop transformation group:
+skew           0.486
+interchange    0.604
+reversal       0.289
+parallel       0.448
+tiling         0.645
+unroll         0.223
+fusion         0.046
+Co-occurrence of loop transformation group pairs (observed / expected)
+                  pair  observed_proportion  expected_proportion  ltg_cooccurrence
+     reversal & tiling                0.120                0.186             0.642
+       tiling & fusion                0.020                0.030             0.687
+         skew & unroll                0.076                0.108             0.700
+     parallel & fusion                0.015                0.021             0.751
+       unroll & fusion                0.009                0.010             0.847
+   reversal & parallel                0.112                0.129             0.868
+       skew & parallel                0.191                0.218             0.878
+         skew & tiling                0.287                0.313             0.915
+       skew & reversal                0.129                0.140             0.923
+    skew & interchange                0.289                0.294             0.984
+  interchange & unroll                0.135                0.135             0.999
+  interchange & fusion                0.028                0.028             1.007
+interchange & reversal                0.178                0.174             1.018
+       tiling & unroll                0.147                0.144             1.022
+interchange & parallel                0.278                0.271             1.029
+  interchange & tiling                0.401                0.389             1.031
+         skew & fusion                0.024                0.022             1.069
+     reversal & unroll                0.070                0.064             1.086
+     parallel & unroll                0.116                0.100             1.156
+     parallel & tiling                0.356                0.289             1.232
+     reversal & fusion                0.024                0.013             1.804
+CPU [xeon_e5_2695_v2]
+[Additive Independence Model] RMSE | Mean: 1.736 | Standard Deviation: 0.057
+[Unrestricted Independence Model] RMSE | Mean: 1.462 | Standard Deviation: 0.064
+[RMSE Difference] | Mean: 0.274 | Standard Deviation: 0.035
+Unrestricted Independence Model was better in 5 / 5 folds.
+Time: 37s
+[skew & interchange] RMSE Difference | Mean: -0.0049 | Standard Deviation: 0.008348342942559938 ( -1.8%)
+Time: 53s
+[skew & reversal] RMSE Difference | Mean: 0.0043 | Standard Deviation: 0.01453437930164493 (  1.6%)
+Time: 70s
+[skew & parallel] RMSE Difference | Mean: 0.0472 | Standard Deviation: 0.01934239972105861 ( 17.2%)
+Time: 87s
+[skew & tiling] RMSE Difference | Mean: 0.0240 | Standard Deviation: 0.03587187687607787 (  8.7%)
+Time: 104s
+[skew & unroll] RMSE Difference | Mean: 0.0099 | Standard Deviation: 0.019270007954210848 (  3.6%)
+Time: 121s
+[skew & fusion] RMSE Difference | Mean: -0.0108 | Standard Deviation: 0.014848666713904137 ( -3.9%)
+Time: 138s
+[interchange & reversal] RMSE Difference | Mean: -0.0082 | Standard Deviation: 0.011547503201805694 ( -3.0%)
+Time: 154s
+[interchange & parallel] RMSE Difference | Mean: 0.0403 | Standard Deviation: 0.02418033668137624 ( 14.7%)
+Time: 171s
+[interchange & tiling] RMSE Difference | Mean: -0.0019 | Standard Deviation: 0.012522917596305659 ( -0.7%)
+Time: 189s
+[interchange & unroll] RMSE Difference | Mean: 0.0048 | Standard Deviation: 0.009026227247478332 (  1.8%)
+Time: 206s
+[interchange & fusion] RMSE Difference | Mean: -0.0066 | Standard Deviation: 0.014993594075959182 ( -2.4%)
+Time: 223s
+[reversal & parallel] RMSE Difference | Mean: 0.0152 | Standard Deviation: 0.018571809767829982 (  5.5%)
+Time: 239s
+[reversal & tiling] RMSE Difference | Mean: -0.0004 | Standard Deviation: 0.022181352241206948 ( -0.2%)
+Time: 258s
+[reversal & unroll] RMSE Difference | Mean: -0.0009 | Standard Deviation: 0.008017617039729811 ( -0.3%)
+Time: 286s
+[reversal & fusion] RMSE Difference | Mean: -0.0059 | Standard Deviation: 0.008510243448718197 ( -2.1%)
+Time: 309s
+[parallel & tiling] RMSE Difference | Mean: 0.2215 | Standard Deviation: 0.024867503246251536 ( 80.8%)
+Time: 327s
+[parallel & unroll] RMSE Difference | Mean: 0.0269 | Standard Deviation: 0.01814637489429799 (  9.8%)
+Time: 345s
+[parallel & fusion] RMSE Difference | Mean: -0.0149 | Standard Deviation: 0.02575968941228762 ( -5.5%)
+Time: 362s
+[tiling & unroll] RMSE Difference | Mean: 0.0229 | Standard Deviation: 0.03441978363975318 (  8.4%)
+Time: 379s
+[tiling & fusion] RMSE Difference | Mean: -0.0139 | Standard Deviation: 0.02280955150144355 ( -5.1%)
+Time: 397s
+[unroll & fusion] RMSE Difference | Mean: -0.0008 | Standard Deviation: 0.007069307504589109 ( -0.3%)
+Time: 414s
+CPU [xeon_e5_2680_v4]
+[Additive Independence Model] RMSE | Mean: 1.951 | Standard Deviation: 0.068
+[Unrestricted Independence Model] RMSE | Mean: 1.666 | Standard Deviation: 0.099
+[RMSE Difference] | Mean: 0.285 | Standard Deviation: 0.036
+Unrestricted Independence Model was better in 5 / 5 folds.
+Time: 448s
+[skew & interchange] RMSE Difference | Mean: 0.0005 | Standard Deviation: 0.016658007849005427 (  0.2%)
+Time: 465s
+[skew & reversal] RMSE Difference | Mean: -0.0041 | Standard Deviation: 0.007997510036516046 ( -1.4%)
+Time: 481s
+[skew & parallel] RMSE Difference | Mean: 0.0159 | Standard Deviation: 0.02986437944244649 (  5.6%)
+Time: 499s
+[skew & tiling] RMSE Difference | Mean: 0.0080 | Standard Deviation: 0.0286860240314861 (  2.8%)
+Time: 516s
+[skew & unroll] RMSE Difference | Mean: 0.0070 | Standard Deviation: 0.016065087205712664 (  2.5%)
+Time: 532s
+[skew & fusion] RMSE Difference | Mean: -0.0060 | Standard Deviation: 0.0037118827281215913 ( -2.1%)
+Time: 549s
+[interchange & reversal] RMSE Difference | Mean: -0.0094 | Standard Deviation: 0.013996019438176965 ( -3.3%)
+Time: 565s
+[interchange & parallel] RMSE Difference | Mean: 0.0333 | Standard Deviation: 0.03853237685609351 ( 11.7%)
+Time: 582s
+[interchange & tiling] RMSE Difference | Mean: 0.0060 | Standard Deviation: 0.012008791031483798 (  2.1%)
+Time: 599s
+[interchange & unroll] RMSE Difference | Mean: 0.0133 | Standard Deviation: 0.017903761265449868 (  4.7%)
+Time: 615s
+[interchange & fusion] RMSE Difference | Mean: -0.0062 | Standard Deviation: 0.022077692664373802 ( -2.2%)
+Time: 658s
+[reversal & parallel] RMSE Difference | Mean: -0.0028 | Standard Deviation: 0.02443039636866936 ( -1.0%)
+Time: 675s
+[reversal & tiling] RMSE Difference | Mean: -0.0141 | Standard Deviation: 0.01631062569340926 ( -4.9%)
+Time: 694s
+[reversal & unroll] RMSE Difference | Mean: 0.0008 | Standard Deviation: 0.008870441137991231 (  0.3%)
+Time: 711s
+[reversal & fusion] RMSE Difference | Mean: -0.0011 | Standard Deviation: 0.01047818198976852 ( -0.4%)
+Time: 728s
+[parallel & tiling] RMSE Difference | Mean: 0.2257 | Standard Deviation: 0.049396305536968395 ( 79.1%)
+Time: 745s
+[parallel & unroll] RMSE Difference | Mean: 0.0055 | Standard Deviation: 0.029682287975200134 (  1.9%)
+Time: 762s
+[parallel & fusion] RMSE Difference | Mean: -0.0015 | Standard Deviation: 0.011802921316178537 ( -0.5%)
+Time: 779s
+[tiling & unroll] RMSE Difference | Mean: -0.0075 | Standard Deviation: 0.01244328856218295 ( -2.6%)
+Time: 796s
+[tiling & fusion] RMSE Difference | Mean: -0.0025 | Standard Deviation: 0.00626955161460137 ( -0.9%)
+Time: 813s
+[unroll & fusion] RMSE Difference | Mean: 0.0014 | Standard Deviation: 0.008489049288050806 (  0.5%)
+Time: 830s
+Pair ranking by CPU
+cpu                     xeon_e5_2695_v2  xeon_e5_2680_v4
+pair                                                    
+parallel & tiling                0.2215           0.2257
+skew & parallel                  0.0472           0.0159
+interchange & parallel           0.0403           0.0333
+parallel & unroll                0.0269           0.0055
+skew & tiling                    0.0240           0.0080
+tiling & unroll                  0.0229          -0.0075
+reversal & parallel              0.0152          -0.0028
+skew & unroll                    0.0099           0.0070
+interchange & unroll             0.0048           0.0133
+skew & reversal                  0.0043          -0.0041
+reversal & tiling               -0.0004          -0.0141
+unroll & fusion                 -0.0008           0.0014
+reversal & unroll               -0.0009           0.0008
+interchange & tiling            -0.0019           0.0060
+skew & interchange              -0.0049           0.0005
+reversal & fusion               -0.0059          -0.0011
+interchange & fusion            -0.0066          -0.0062
+interchange & reversal          -0.0082          -0.0094
+skew & fusion                   -0.0108          -0.0060
+tiling & fusion                 -0.0139          -0.0025
+parallel & fusion               -0.0149          -0.0015
+Cross-CPU agreement of pair ranking: Spearman r = 0.595 (p = 0.0045)
+Time: 830s
+[LOOP OPTIMIZATIONS] experiments/2_independence.py done in 836s
+
+[LOOP OPTIMIZATIONS] (5/6) experiments/3_robustness.py
+Seed [997] | Rows: 358767 | Programs: 3000
+Time: 0s
+Seed [998] | Rows: 356620 | Programs: 3000
+Time: 179s
+Seed [999] | Rows: 334816 | Programs: 3000
+Time: 357s
+Summary for CPU: xeon_e5_2695_v2 over 3 seeds and 5 folds:
+                                      rmse            r2        spearman_within_program        selected_log_speedups        oracle_log_speedups        average_log_speedups       recovered_gap       
+                                      mean    std   mean    std                    mean    std                  mean    std                mean    std                 mean   std          mean    std
+model                                                                                                                                                                                                 
+Independent                          1.746  0.073  0.498  0.026                   0.519  0.012                 0.978  0.055               1.791  0.046               -0.589  0.05         0.000  0.000
+Independent & (Parallel, Tiling)     1.526  0.070  0.616  0.022                   0.559  0.012                 1.151  0.068               1.791  0.046               -0.589  0.05         0.780  0.105
+Independent & Parallel Combinations  1.489  0.054  0.635  0.018                   0.567  0.010                 1.156  0.058               1.791  0.046               -0.589  0.05         0.903  0.073
+Unrestricted                         1.460  0.058  0.649  0.021                   0.577  0.011                 1.157  0.061               1.791  0.046               -0.589  0.05         1.000  0.000
+Summary for CPU: xeon_e5_2680_v4 over 3 seeds and 5 folds:
+                                      rmse            r2        spearman_within_program        selected_log_speedups        oracle_log_speedups        average_log_speedups        recovered_gap       
+                                      mean    std   mean    std                    mean    std                  mean    std                mean    std                 mean    std          mean    std
+model                                                                                                                                                                                                  
+Independent                          1.939  0.069  0.450  0.032                   0.501  0.018                 0.957  0.047               1.831  0.058               -0.593  0.053         0.000  0.000
+Independent & (Parallel, Tiling)     1.716  0.101  0.569  0.037                   0.563  0.018                 1.141  0.064               1.831  0.058               -0.593  0.053         0.784  0.122
+Independent & Parallel Combinations  1.703  0.107  0.575  0.041                   0.576  0.017                 1.167  0.055               1.831  0.058               -0.593  0.053         0.824  0.134
+Unrestricted                         1.654  0.087  0.599  0.034                   0.586  0.019                 1.179  0.061               1.831  0.058               -0.593  0.053         1.000  0.000
+Time: 535s
+[LOOP OPTIMIZATIONS] experiments/3_robustness.py done in 540s
+
+[LOOP OPTIMIZATIONS] (6/6) experiments/4_contrasts.py
+Rows: 997143 | Programs: 8757
+CPU [xeon_e5_2695_v2] Interaction Contrast
+                  pair  contrast  lower_confidence_bound  upper_confidence_bound  zero_excluded  n_both
+     parallel & tiling     3.426                   3.303                   3.542           True  355730
+   reversal & parallel    -1.123                  -1.254                  -0.990           True  114586
+       skew & parallel    -1.041                  -1.122                  -0.958           True  191003
+       tiling & unroll    -0.886                  -0.944                  -0.826           True  144826
+     parallel & unroll     0.673                   0.589                   0.758           True  112706
+interchange & parallel     0.548                   0.482                   0.611           True  276305
+     reversal & unroll     0.502                   0.443                   0.554           True   69331
+         skew & tiling    -0.472                  -0.534                  -0.409           True  288746
+  interchange & tiling    -0.319                  -0.363                  -0.269           True  401273
+     reversal & tiling     0.309                   0.258                   0.356           True  124537
+     parallel & fusion    -0.274                  -0.601                   0.069          False   16898
+         skew & unroll    -0.270                  -0.324                  -0.211           True   73091
+       skew & reversal     0.254                   0.197                   0.310           True  130656
+  interchange & unroll     0.212                   0.165                   0.263           True  131130
+         skew & fusion     0.146                  -0.028                   0.305          False   27014
+       unroll & fusion     0.124                   0.010                   0.241           True   10095
+interchange & reversal     0.102                   0.063                   0.146           True  180005
+     reversal & fusion    -0.043                  -0.126                   0.062          False   26289
+       tiling & fusion     0.035                  -0.116                   0.189          False   23406
+  interchange & fusion     0.033                  -0.063                   0.150          False   29964
+    skew & interchange    -0.007                  -0.070                   0.051          False  287049
+[Parallel & Tiling] Mean speedup relative to program mean | None: +0.205 | Parallel only: -1.987 | Tiling only: -0.481 | Both: +0.753
+CPU [xeon_e5_2680_v4] Interaction Contrast
+                  pair  contrast  lower_confidence_bound  upper_confidence_bound  zero_excluded  n_both
+     parallel & tiling     3.826                   3.711                   3.951           True  355730
+   reversal & parallel    -1.182                  -1.313                  -1.049           True  114586
+       skew & parallel    -0.925                  -0.998                  -0.844           True  191003
+       tiling & unroll    -0.888                  -0.947                  -0.823           True  144826
+     parallel & unroll     0.696                   0.605                   0.780           True  112706
+interchange & parallel     0.613                   0.548                   0.678           True  276305
+     reversal & unroll     0.493                   0.439                   0.549           True   69331
+         skew & tiling    -0.410                  -0.483                  -0.347           True  288746
+     parallel & fusion    -0.362                  -0.683                  -0.042           True   16898
+  interchange & tiling    -0.355                  -0.407                  -0.296           True  401273
+  interchange & unroll     0.292                   0.243                   0.339           True  131130
+     reversal & tiling     0.287                   0.240                   0.336           True  124537
+         skew & unroll    -0.263                  -0.319                  -0.199           True   73091
+       unroll & fusion     0.227                   0.115                   0.344           True   10095
+       skew & reversal     0.226                   0.164                   0.289           True  130656
+interchange & reversal     0.139                   0.083                   0.193           True  180005
+  interchange & fusion     0.122                   0.017                   0.235           True   29964
+         skew & fusion     0.097                  -0.102                   0.271          False   27014
+       tiling & fusion     0.078                  -0.063                   0.215          False   23406
+     reversal & fusion    -0.057                  -0.145                   0.046          False   26289
+    skew & interchange     0.035                  -0.036                   0.105          False  287049
+[Parallel & Tiling] Mean speedup relative to program mean | None: +0.155 | Parallel only: -2.142 | Tiling only: -0.601 | Both: +0.927
+Paired Model Comparisons
+CPU [xeon_e5_2695_v2]
+Independent -> Independent & (Parallel, Tiling)
+[RMSE Improvement] Mean: +0.2194 | Standard Deviation: 0.0255 | Better in: 15 / 15
+[Selected log2 Speedups Improvement] Mean: +0.1731 | Standard Deviation: 0.0360 | Better in: 15 / 15
+Independent & (Parallel, Tiling) -> Independent & Parallel Combinations
+[RMSE Improvement] Mean: +0.0370 | Standard Deviation: 0.0272 | Better in: 15 / 15
+[Selected log2 Speedups Improvement] Mean: +0.0057 | Standard Deviation: 0.0278 | Better in: 10 / 15
+Independent & (Parallel, Tiling) -> Unrestricted
+[RMSE Improvement] Mean: +0.0665 | Standard Deviation: 0.0473 | Better in: 15 / 15
+[Selected log2 Speedups Improvement] Mean: +0.0066 | Standard Deviation: 0.0250 | Better in: 7 / 15
+Independent & Parallel Combinations -> Unrestricted
+[RMSE Improvement] Mean: +0.0295 | Standard Deviation: 0.0263 | Better in: 14 / 15
+[Selected log2 Speedups Improvement] Mean: +0.0008 | Standard Deviation: 0.0265 | Better in: 8 / 15
+CPU [xeon_e5_2680_v4]
+Independent -> Independent & (Parallel, Tiling)
+[RMSE Improvement] Mean: +0.2235 | Standard Deviation: 0.0414 | Better in: 15 / 15
+[Selected log2 Speedups Improvement] Mean: +0.1843 | Standard Deviation: 0.0440 | Better in: 15 / 15
+Independent & (Parallel, Tiling) -> Independent & Parallel Combinations
+[RMSE Improvement] Mean: +0.0125 | Standard Deviation: 0.0302 | Better in: 9 / 15
+[Selected log2 Speedups Improvement] Mean: +0.0266 | Standard Deviation: 0.0364 | Better in: 14 / 15
+Independent & (Parallel, Tiling) -> Unrestricted
+[RMSE Improvement] Mean: +0.0617 | Standard Deviation: 0.0364 | Better in: 15 / 15
+[Selected log2 Speedups Improvement] Mean: +0.0383 | Standard Deviation: 0.0328 | Better in: 14 / 15
+Independent & Parallel Combinations -> Unrestricted
+[RMSE Improvement] Mean: +0.0491 | Standard Deviation: 0.0368 | Better in: 14 / 15
+[Selected log2 Speedups Improvement] Mean: +0.0117 | Standard Deviation: 0.0213 | Better in: 10 / 15
+[LOOP OPTIMIZATIONS] experiments/4_contrasts.py done in 5s
+
+[LOOP OPTIMIZATIONS] All scripts have been executed in 28.2 min
