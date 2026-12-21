@@ -18,7 +18,7 @@ def to_int(value):
 def parse_schedule(schedule):
     loop_transformations_data = {f"n_{loop_transformation}": 0 for loop_transformation in LOOP_TRANSFORMATIONS}
 
-    tile_log2_sum = 0.0
+    tile_log_sum = 0.0
     tile_factor_max = 0
 
     unroll_factor = 0
@@ -50,7 +50,7 @@ def parse_schedule(schedule):
         if name in ("T2", "T3"):
             for value in values:
                 if value > 0:
-                    tile_log2_sum += math.log2(value)
+                    tile_log_sum += math.log2(value)
                     tile_factor_max = max(tile_factor_max, value)
 
         # Loop Unrolling
@@ -68,7 +68,7 @@ def parse_schedule(schedule):
     loop_transformations_data["n_transformations"] = sum(loop_transformations_data[f"n_{loop_transformation}"] for loop_transformation in LOOP_TRANSFORMATIONS)
     loop_transformations_data["n_distinct_loop_transformations"] = sum(1 for loop_transformation in LOOP_TRANSFORMATIONS if loop_transformations_data[f"n_{loop_transformation}"] > 0)
         
-    loop_transformations_data["tile_log2_sum"] = tile_log2_sum
+    loop_transformations_data["tile_log_sum"] = tile_log_sum
     loop_transformations_data["tile_factor_max"] = tile_factor_max
         
     loop_transformations_data["unroll_factor"] = unroll_factor
@@ -127,7 +127,7 @@ def get_program_features(annotation):
         "n_top_level_loops": n_top,
         "n_nonconstant_iterators": nonconstant_iterators,
         "frac_nonconstant_iterators": nonconstant_iterators / len(iterators) if iterators else 0,
-        "log2_max_iteration_volume": max(iteration_volumes) if iteration_volumes else 0,
+        "log_max_iteration_volume": max(iteration_volumes) if iteration_volumes else 0,
         "n_total_reads": sum(reads),
         "n_max_reads": max(reads) if reads else 0,
         "mean_computation_depth": sum(computation_depth) / len(computation_depth) if computation_depth else 0,
@@ -189,8 +189,8 @@ def main():
                                 speedup_log = math.log2(base_execution_time / median_execution_time)
                                 is_valid = True
 
-                        row[f"log2_speedup_{cpu}"] = speedup_log
-                        row[f"log2_initial_ms_{cpu}"] = init_log
+                        row[f"log_speedup_{cpu}"] = speedup_log
+                        row[f"log_initial_ms_{cpu}"] = init_log
 
                     if is_valid:
                         rows.append(row)
@@ -208,7 +208,7 @@ def main():
 
                 n_rows += 1
 
-                found_speedups = [row[f"log2_speedup_{cpu}"] != "" for cpu in CPUS]
+                found_speedups = [row[f"log_speedup_{cpu}"] != "" for cpu in CPUS]
 
                 for cpu, count in zip(CPUS, found_speedups):
                     valid_cpu_counts[cpu] += count

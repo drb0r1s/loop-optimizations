@@ -19,7 +19,7 @@ NUMBER_OF_PROGRAMS = 3000
 NUMBER_OF_FOLDS = 5
 SEED = 999
 
-speedup_log_columns = [f"log2_speedup_{cpu}" for cpu in CPUS]
+speedup_log_columns = [f"log_speedup_{cpu}" for cpu in CPUS]
 
 # Here we would remove "schedule" column right away, since it contains a textual representation of the optimization schedule, useless for our ML models.
 df = pd.read_csv("../data/looperset_table.csv", usecols = lambda column: column != "schedule")
@@ -33,13 +33,13 @@ random_programs = rng.choice(programs, size = min(NUMBER_OF_PROGRAMS, len(progra
 # Only the selected random programs remain in the data frame for model training.
 df = df[df["program_name"].isin(random_programs)].reset_index(drop = True)
 
-feature_columns = [column for column in df.columns if column not in {"program_name", "schedule_index"} and not column.startswith("log2_speedup_") and not column.startswith("log2_initial_")]
+feature_columns = [column for column in df.columns if column not in {"program_name", "schedule_index"} and not column.startswith("log_speedup_") and not column.startswith("log_initial_")]
 
 X = df[feature_columns].astype(float).values
 groups = df["program_name"].values
 folds = list(GroupKFold(n_splits = NUMBER_OF_FOLDS).split(X, groups, groups))
 
-print(f"Rows: {len(df)} | Programs: {df['program_name'].nunique()} | Features: {len(feature_columns)}")
+print(f"Rows: {len(df)} | Programs: {df['program_name'].nunique()} | Features: {len(feature_columns)} | Folds: {NUMBER_OF_FOLDS}")
 
 models = {
     "Baseline (No Speedup)": lambda: DummyRegressor(strategy = "constant", constant = 0.0),
@@ -86,10 +86,10 @@ start = time.time()
 rows = []
 
 for cpu in CPUS:
-    y = df[f"log2_speedup_{cpu}"].values
+    y = df[f"log_speedup_{cpu}"].values
 
     for fold, (train_index, test_index) in enumerate(folds, start = 1):
-        print(f"{cpu} (Fold {fold} / {NUMBER_OF_FOLDS}): {time.time() - start:.0f}s")
+        print(f"CPU [{cpu}] (Fold {fold} / {NUMBER_OF_FOLDS}): {time.time() - start:.0f}s")
 
         for name, create_model in models.items():
             model = create_model()
