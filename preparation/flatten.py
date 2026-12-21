@@ -3,7 +3,7 @@ from statistics import median
 
 ORIGINAL_DATASET = "data/pact25/looperset_v3_pact_validation_compact.jsonl.gz"
 CPUS = ["xeon_e5_2695_v2", "xeon_e5_2680_v4"]
-OUT = "../data/looperset_table.csv"
+OUT = "data/looperset_table.csv"
 
 # Loop Skewing (S), Loop Interchange (I), Loop Reversal (R), Loop Parallelization (P), 2D Loop Tiling (T2), 3D Loop Tiling (T3), Loop Unrolling (U), Loop Fusion (F)
 LOOP_TRANSFORMATIONS = ["S", "I", "R", "P", "T2", "T3", "U", "F"]
