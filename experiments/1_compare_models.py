@@ -12,7 +12,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
-from helpers import analyze_programs
+from helpers.analyze_programs import analyze_programs
 
 CPUS = ["xeon_e5_2695_v2", "xeon_e5_2680_v4"]
 

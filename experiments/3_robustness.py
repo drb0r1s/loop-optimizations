@@ -8,7 +8,7 @@ from sklearn.model_selection import GroupKFold
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_squared_error, r2_score
 
-from helpers import analyze_programs
+from helpers.analyze_programs import analyze_programs
 
 CPUS = ["xeon_e5_2695_v2", "xeon_e5_2680_v4"]
 
