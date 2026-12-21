@@ -3,7 +3,6 @@ import time
 import numpy as np
 import pandas as pd
 
-from scipy.stats import spearmanr
 from sklearn.model_selection import GroupKFold
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import Ridge
@@ -12,6 +11,8 @@ from sklearn.kernel_approximation import Nystroem
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+from helpers import analyze_programs
 
 CPUS = ["xeon_e5_2695_v2", "xeon_e5_2680_v4"]
 
@@ -22,7 +23,7 @@ SEED = 999
 speedup_log_columns = [f"log_speedup_{cpu}" for cpu in CPUS]
 
 # Here we would remove "schedule" column right away, since it contains a textual representation of the optimization schedule, useless for our ML models.
-df = pd.read_csv("../data/looperset_table.csv", usecols = lambda column: column != "schedule")
+df = pd.read_csv("data/looperset_table.csv", usecols = lambda column: column != "schedule")
 df = df[(df["n_transformations"] > 0) & df[speedup_log_columns].notna().all(axis = 1)]
 
 rng = np.random.default_rng(SEED)
@@ -52,35 +53,6 @@ models = {
     "Random Forest": lambda: RandomForestRegressor(n_estimators = 100, min_samples_leaf = 3, max_samples = 0.3, n_jobs = -1, random_state = SEED),
     "Gradient Boosting": lambda: HistGradientBoostingRegressor(max_iter = 300, learning_rate = 0.1, max_leaf_nodes = 63, early_stopping = False, random_state = SEED)
 }
-
-def analyze_programs(program_names, speedup_log, predicted_speedup_log):
-    result_df = pd.DataFrame({
-        "program_names": program_names,
-        "speedup_log": speedup_log,
-        "predicted_speedup_log": predicted_speedup_log
-    })
-
-    spearman_within_program = []
-    selected_log_speedups = []
-    oracle_log_speedups = []
-    average_log_speedups = []
-
-    for _, program_rows in result_df.groupby("program_names"):
-        # We need at least 3 samples per program to calculate meaningful evaluation metrics.
-        if len(program_rows) < 3:
-            continue
-
-        if program_rows["speedup_log"].nunique() > 1 and program_rows["predicted_speedup_log"].nunique() > 1:
-            spearman_r = spearmanr(program_rows["predicted_speedup_log"], program_rows["speedup_log"]).correlation
-
-            if not np.isnan(spearman_r):
-                spearman_within_program.append(spearman_r)
-
-        selected_log_speedups.append(program_rows["speedup_log"].values[int(np.argmax(program_rows["predicted_speedup_log"].values))])
-        oracle_log_speedups.append(program_rows["speedup_log"].max())
-        average_log_speedups.append(program_rows["speedup_log"].mean())
-
-    return (np.mean(spearman_within_program) if spearman_within_program else np.nan, np.mean(selected_log_speedups), np.mean(oracle_log_speedups), np.mean(average_log_speedups))
 
 start = time.time()
 rows = []
@@ -113,7 +85,7 @@ for cpu in CPUS:
             })
 
 result_df = pd.DataFrame(rows)
-result_df.to_csv("../results/experiment_1_folds.csv", index = False)
+result_df.to_csv("results/experiment_1_folds.csv", index = False)
 
 pd.set_option("display.width", 250)
 pd.set_option("display.max_columns", 50)
@@ -122,7 +94,7 @@ metrics = ["rmse", "mae", "r2", "spearman_within_program", "selected_log_speedup
 
 for cpu in CPUS:
     summary_df = result_df[result_df["cpu"] == cpu].groupby("model", sort = False)[metrics].agg(["mean", "std"])
-    summary_df.to_csv(f"../results/experiment_1_summary_{cpu}.csv")
+    summary_df.to_csv(f"results/experiment_1_summary_{cpu}.csv")
 
     print(f"Summary for CPU: {cpu}:")
     print(summary_df.round(3).to_string())

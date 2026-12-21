@@ -37,7 +37,7 @@ PAIRS = list(itertools.combinations(LOOP_TRANSFORMATION_GROUPS.keys(), 2))
 
 speedup_log_columns = [f"log_speedup_{cpu}" for cpu in CPUS]
 
-df = pd.read_csv("../data/looperset_table.csv", usecols = ["program_name", "n_transformations"] + COLUMNS + speedup_log_columns)
+df = pd.read_csv("data/looperset_table.csv", usecols = ["program_name", "n_transformations"] + COLUMNS + speedup_log_columns)
 df = df[(df["n_transformations"] > 0) & df[speedup_log_columns].notna().all(axis = 1)]
 
 rng = np.random.default_rng(SEED)
@@ -85,7 +85,7 @@ for first_transformation, second_transformation in PAIRS:
     })
 
 ltg_cooccurrence_df = pd.DataFrame(ltg_cooccurrence_rows).sort_values("ltg_cooccurrence")
-ltg_cooccurrence_df.to_csv("../results/experiment_2_cooccurrence.csv", index = False)
+ltg_cooccurrence_df.to_csv("results/experiment_2_cooccurrence.csv", index = False)
 
 print("Co-occurrence of loop transformation group pairs (observed / expected)")
 print(ltg_cooccurrence_df.round(3).to_string(index = False))
@@ -158,10 +158,10 @@ for cpu in CPUS:
         print(f"[{first_transformation} & {second_transformation}] RMSE Difference | Mean: {current_rmse_difference.mean():.4f} | Standard Deviation: {current_rmse_difference.std()} ({100 * share:5.1f}%)")
         print(f"Time: {time.time() - start:.0f}s")
 
-pd.DataFrame(summary_rows).to_csv("../results/experiment_2_summary.csv", index = False)
+pd.DataFrame(summary_rows).to_csv("results/experiment_2_summary.csv", index = False)
 
 pairs = pd.DataFrame(pair_rows)
-pairs.to_csv("../results/experiment_2_pairs.csv", index = False)
+pairs.to_csv("results/experiment_2_pairs.csv", index = False)
 
 print("Pair ranking by CPU")
 
